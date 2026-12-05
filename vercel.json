@@ -1,3 +1,9 @@
 {
-  "crons": [{ "path": "/api/payments/sync", "schedule": "20 20 * * *" }]
+  "crons": [
+    { "path": "/api/payments/sync", "schedule": "20 20 * * *" },
+    { "path": "/api/payments/sync?slot=pm", "schedule": "0 7 * * *" },
+    { "path": "/api/order/link?slot=am", "schedule": "0 20 * * *" },
+    { "path": "/api/order/link?slot=noon", "schedule": "0 2 * * *" },
+    { "path": "/api/order/link?slot=pm", "schedule": "0 8 * * *" }
+  ]
 }

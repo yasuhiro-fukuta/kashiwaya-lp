@@ -2,7 +2,8 @@
 // sheet, one row per payment, deduped by "square:<payment id>". No AI step:
 // what is in Square is what lands in the sheet (2026-11-14 社長決定).
 //   POST {token, days?}  token = SHEET_WRITE_TOKEN, days 1–400 (default 30)
-//   GET  from Vercel Cron (daily, days=7) — Authorization: Bearer CRON_SECRET
+//   GET  from Vercel Cron (5:20 JST and, since 2026-12-05, 16時台 JST — days=7;
+//        cron is not challenged by the Security Checkpoint) — Bearer CRON_SECRET
 //        when CRON_SECRET is set, otherwise the vercel-cron user agent.
 // The 入金チェック scheduled task also POSTs here 3×/day before it reads.
 // Writes only the 入金台帳 sheet. Never sends card numbers (brand + last 4).
