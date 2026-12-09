@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { after } from "next/server";
+import { linkPendingOrders } from "@/lib/orderLink";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
 import { getOrder, isPaid, type SquareOrder } from "@/lib/square";
 import { getCheckoutSession, isSessionPaid, type StripeSession } from "@/lib/stripe";
@@ -31,6 +33,19 @@ export default async function OrderDonePage({
       await new Promise((r) => setTimeout(r, 2000));
     }
     const ok = !!session && session.metadata?.src === "kashiwaya-order" && isSessionPaid(session);
+    // 払った直後にこの注文だけを宿泊予約へ結びつけ、シートに書く（2026-12-09 ドルフィン：
+    // AIのタスクを待たない）。表示は待たせない。失敗しても1日3回の定時の紐づけが拾う。
+    if (ok && session) {
+      const id = session.id;
+      after(async () => {
+        try {
+          const r = await linkPendingOrders({ onlyId: id });
+          console.log("order/done: link", id, JSON.stringify({ linked: r.linked.length, unmatched: r.unmatched.length, problems: r.problems.length }));
+        } catch (err) {
+          console.error("order/done: link failed", id, err);
+        }
+      });
+    }
     return (
       <>
         <SiteNav lang="en" solid hideBook />

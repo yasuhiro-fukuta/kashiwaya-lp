@@ -112,6 +112,99 @@ export async function getCheckoutSession(sessionId: string): Promise<StripeSessi
 }
 
 /** True when the session was paid in full. */
-export function isSessionPaid(s: StripeSession): boolean {
+export function isSessionPaid(s: { payment_status?: StripeSession["payment_status"] }): boolean {
   return s.payment_status === "paid";
+}
+
+// ---------------------------------------------------------------------------
+// 紐づけ（/api/order/link）用：Stripe の注文を Square の注文と同じ形で返す。
+// 状態（logged＝1/x/c）は Checkout Session ではなく PaymentIntent の metadata に置く
+// （Session の metadata は支払い後に書き換えられないため）。
+
+import type { SquareOrder } from "@/lib/square";
+
+type StripePI = {
+  id: string;
+  metadata?: Record<string, string>;
+  latest_charge?: { amount_refunded?: number; refunded?: boolean } | string | null;
+};
+type StripeListSession = Omit<StripeSession, "payment_intent"> & { created?: number; payment_intent?: StripePI | string | null };
+type StripeLineItem2 = {
+  description?: string;
+  quantity?: number | null;
+  amount_total?: number;
+  price?: { unit_amount?: number | null; product?: { metadata?: Record<string, string> } | string } | null;
+};
+
+/** Stripe の注文（cs_...）かどうか */
+export function isStripeOrderId(id: string): boolean {
+  return id.startsWith("cs_");
+}
+
+async function sessionLineItems(id: string): Promise<SquareOrder["line_items"]> {
+  const q = new URLSearchParams();
+  q.set("limit", "100");
+  q.append("expand[]", "data.price.product");
+  const res = await call<{ data?: StripeLineItem2[] }>("GET", `/checkout/sessions/${encodeURIComponent(id)}/line_items`, q);
+  return (res.data ?? []).map((li) => {
+    const product = typeof li.price?.product === "object" ? li.price?.product : undefined;
+    return {
+      name: li.description ?? "",
+      quantity: String(li.quantity ?? 1),
+      base_price_money: { amount: li.price?.unit_amount ?? 0, currency: "JPY" as const },
+      metadata: product?.metadata ?? {},
+    };
+  });
+}
+
+function toOrder(s: StripeListSession, lineItems: SquareOrder["line_items"]): SquareOrder {
+  const pi = typeof s.payment_intent === "object" && s.payment_intent ? s.payment_intent : null;
+  const charge = pi && typeof pi.latest_charge === "object" && pi.latest_charge ? pi.latest_charge : null;
+  const paid = isSessionPaid(s);
+  const total = s.amount_total ?? 0;
+  return {
+    id: s.id,
+    // logged など紐づけの印は PaymentIntent 側にある
+    metadata: { ...(s.metadata ?? {}), ...(pi?.metadata?.logged ? { logged: pi.metadata.logged } : {}) },
+    line_items: lineItems,
+    tenders: paid && pi ? [{ id: pi.id }] : [],
+    total_money: { amount: total, currency: "JPY" },
+    net_amount_due_money: { amount: paid ? 0 : total, currency: "JPY" },
+    created_at: s.created ? new Date(s.created * 1000).toISOString() : undefined,
+    refunds: (charge?.amount_refunded ?? 0) > 0 ? [{ id: "stripe-refund" }] : [],
+    state: s.status ?? undefined,
+  };
+}
+
+/** 注文ページで作った Stripe の注文（直近 days 日）。新しい順。支払い済みだけ明細を読む */
+export async function listStripeOrderPageOrders(days = 120): Promise<SquareOrder[]> {
+  if (!process.env.STRIPE_SECRET_KEY) return [];
+  const since = Math.floor((Date.now() - days * 86400_000) / 1000);
+  const out: SquareOrder[] = [];
+  let startingAfter: string | undefined;
+  for (let page = 0; page < 10; page++) {
+    const q = new URLSearchParams();
+    q.set("limit", "100");
+    q.set("created[gte]", String(since));
+    q.append("expand[]", "data.payment_intent.latest_charge");
+    if (startingAfter) q.set("starting_after", startingAfter);
+    const res = await call<{ data?: StripeListSession[]; has_more?: boolean }>("GET", "/checkout/sessions", q);
+    const data = res.data ?? [];
+    for (const s of data) {
+      if (s.metadata?.src !== "kashiwaya-order") continue;
+      out.push(toOrder(s, isSessionPaid(s) ? await sessionLineItems(s.id) : []));
+    }
+    if (!res.has_more || data.length === 0) break;
+    startingAfter = data[data.length - 1].id;
+  }
+  return out;
+}
+
+/** 紐づけの印を PaymentIntent の metadata に書く */
+export async function setStripeOrderMetadata(order: SquareOrder, extra: Record<string, string>): Promise<void> {
+  const piId = order.tenders?.[0]?.id;
+  if (!piId) throw new Error(`stripe order ${order.id} has no payment intent`);
+  const f = new URLSearchParams();
+  for (const [k, v] of Object.entries(clean(extra))) f.set(`metadata[${k}]`, v);
+  await call("POST", `/payment_intents/${encodeURIComponent(piId)}`, f);
 }
