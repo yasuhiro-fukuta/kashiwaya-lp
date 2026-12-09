@@ -5,7 +5,7 @@
 // 紐づかない注文・一棟貸しの夕食などは書かずに返し、定時チェックが社長に聞く。
 
 import { fetchLodgifyArrivals, findStay, findStayInLodgify, nameMatches, ROOM_TYPES, type LodgifyBooking, type Stay } from "@/lib/stay";
-import { listOrderPageOrders, isPaid, isRefunded, setOrderMetadata, type SquareOrder } from "@/lib/square";
+import { listOrderPageOrders, isPaid, isRefunded, setOrderMetadata, providerLabel, type PageOrder as SquareOrder } from "@/lib/orderSource";
 import { appendDmOrders, appendOverrides, type DmOrderRow, type OverrideRow } from "@/lib/sheetWrite";
 import { addDays, todayJst } from "@/lib/mealOrder";
 
@@ -76,10 +76,14 @@ function isCancelHandled(o: SquareOrder): boolean {
  */
 const ALREADY_IN_SHEET = new Set<string>(["aSCglcPwLZGgGC4tJ5w3xWkYaXPZY"]);
 
-export async function linkPendingOrders(): Promise<LinkReport> {
+/**
+ * opts.onlyId：その注文1件だけを紐づける（支払い完了ページから、払った直後に呼ぶ。
+ * 2026-12-09 ドルフィン：AIのタスクを待たずに結びつける）。キャンセル確認はしない。
+ */
+export async function linkPendingOrders(opts: { onlyId?: string } = {}): Promise<LinkReport> {
   const report: LinkReport = { linked: [], unmatched: [], problems: [], cancelled: [], skipped: 0 };
   const all = await listOrderPageOrders();
-  const pending = all.filter((o) => isPaid(o) && !isLinked(o));
+  const pending = all.filter((o) => isPaid(o) && !isLinked(o) && (!opts.onlyId || o.id === opts.onlyId));
   report.skipped = all.length - pending.length;
   const since = Date.now() - 3 * 86400_000;
   report.unpaidRecent = all
@@ -133,11 +137,11 @@ export async function linkPendingOrders(): Promise<LinkReport> {
         dmDate: todayJst(),
         status: "有効",
         memo: [
-          "注文ページ（Square支払済・定時チェックで予約に紐づけ）",
+          `注文ページ（${providerLabel(o)}支払済・自動で予約に紐づけ）`,
           `${li.name} ×${li.quantity}`,
           isDinner && md.rice ? `ご飯:${md.rice}` : "",
           `Booking予約番号:${booking || "?"}`,
-          `Square注文:${o.id}`,
+          `${providerLabel(o)}注文:${o.id}`,
         ].filter(Boolean).join(" / "),
       };
     });
@@ -166,7 +170,7 @@ export async function linkPendingOrders(): Promise<LinkReport> {
           cur.meal += `, ${part}`;
           if (!cur.memo!.includes(x.id)) cur.memo += ` ${x.id}`;
         } else {
-          byNight.set(k, { date: m.date, room, meal: part, memo: `注文ページ Square支払済 ${x.id}` });
+          byNight.set(k, { date: m.date, room, meal: part, memo: `注文ページ ${providerLabel(x)}支払済 ${x.id}` });
         }
       }
     }
@@ -177,6 +181,7 @@ export async function linkPendingOrders(): Promise<LinkReport> {
         await appendOverrides([...byNight.values()]);
       }
       // Only one new key: checkout already writes 9 and Square allows 10.
+      // (Stripe: written to the PaymentIntent, see orderSource.ts)
       await setOrderMetadata(o, { logged: "1" });
       report.linked.push({ orderId: o.id, guest: stay.guestName, room: stay.room, booking, items: items(o) });
     } catch (err) {
@@ -186,7 +191,7 @@ export async function linkPendingOrders(): Promise<LinkReport> {
       });
     }
   }
-  await findCancelled(all, report);
+  if (!opts.onlyId) await findCancelled(all, report);
   return report;
 }
 
@@ -240,7 +245,7 @@ async function findCancelled(all: SquareOrder[], report: LinkReport) {
         const dm: DmOrderRow[] = lines.map((li) => ({
           date: li.metadata!.date, room: rooms[0] ?? "1F", guest, item: li.metadata!.item,
           persons: Number(li.metadata!.persons) || 1, time: "", channel: "Booking", dmDate: today, status: "取消",
-          memo: `宿泊キャンセル（Lodgify ${st}）に伴う自動取消 / ${li.name} ×${li.quantity} / Booking予約番号:${md.booking ?? "?"} / Square注文:${o.id}`,
+          memo: `宿泊キャンセル（Lodgify ${st}）に伴う自動取消 / ${li.name} ×${li.quantity} / Booking予約番号:${md.booking ?? "?"} / ${providerLabel(o)}注文:${o.id}`,
         }));
         const nights = new Set(lines.map((li) => li.metadata!.date));
         const ovr: OverrideRow[] = [];

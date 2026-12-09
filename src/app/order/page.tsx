@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
 import OrderForm from "./OrderForm";
+import { paymentProvider } from "@/lib/stripe";
 
 export const metadata: Metadata = {
   title: "Order meals for your stay",
@@ -25,7 +26,7 @@ export default function OrderPage() {
         </div>
       </div>
       <section className="order-page">
-        <OrderForm />
+        <OrderForm provider={paymentProvider() === "stripe" ? "Stripe" : "Square"} />
       </section>
       <SiteFooter lang="en" />
     </>
