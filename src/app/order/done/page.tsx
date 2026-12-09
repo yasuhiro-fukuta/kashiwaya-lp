@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
 import { getOrder, isPaid, type SquareOrder } from "@/lib/square";
+import { getCheckoutSession, isSessionPaid, type StripeSession } from "@/lib/stripe";
 import { WHATSAPP_URL_EN } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -13,9 +14,70 @@ export const dynamic = "force-dynamic";
 export default async function OrderDonePage({
   searchParams,
 }: {
-  searchParams: Promise<{ orderId?: string; transactionId?: string }>;
+  searchParams: Promise<{ orderId?: string; transactionId?: string; session_id?: string }>;
 }) {
-  const { orderId, transactionId } = await searchParams;
+  const { orderId, transactionId, session_id: sessionId } = await searchParams;
+  // Stripe（2026-12-09〜、PAYMENT_PROVIDER=stripe のとき）：success_url に session_id が付く。
+  // 支払いが済んだかどうかは Stripe に聞いた答え（payment_status）だけで決める。
+  if (sessionId) {
+    let session: StripeSession | null = null;
+    for (let i = 0; i < 5; i++) {
+      try {
+        session = await getCheckoutSession(sessionId);
+        if (session.metadata?.src !== "kashiwaya-order" || isSessionPaid(session)) break;
+      } catch (err) {
+        console.error("order/done: getCheckoutSession", err);
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+    const ok = !!session && session.metadata?.src === "kashiwaya-order" && isSessionPaid(session);
+    return (
+      <>
+        <SiteNav lang="en" solid hideBook />
+        <div className="page-head">
+          <div className="section-head">
+            <span className="eyebrow-dark">Meal order</span>
+            <h2>
+              {ok ? (
+                <>Thank you — <em>your meals are booked.</em></>
+              ) : (
+                <>We couldn&apos;t confirm <em>your payment.</em></>
+              )}
+            </h2>
+          </div>
+        </div>
+        <section className="order-page">
+          {ok && session ? (
+            <>
+              <ul className="order-summary">
+                {(session.line_items?.data ?? []).map((li, i) => (
+                  <li key={i}>
+                    {li.description} × {li.quantity ?? 1}
+                  </li>
+                ))}
+              </ul>
+              <p>
+                Total paid: ¥{(session.amount_total ?? 0).toLocaleString("en-US")}. We&apos;ll confirm the
+                dinner time at check-in; breakfast is left in your fridge the night before. We&apos;ll match
+                your order to your Booking.com reservation — no need to do anything else.
+              </p>
+              <p>
+                Need to change something? Message us on{" "}
+                <a href={WHATSAPP_URL_EN}>WhatsApp</a> at least 3 days before.
+              </p>
+            </>
+          ) : (
+            <p>
+              If you completed the payment, don&apos;t worry — please send us a message on{" "}
+              <a href={WHATSAPP_URL_EN}>WhatsApp</a> and we&apos;ll check it for you.{" "}
+              <Link href="/order">Back to the order page</Link>
+            </p>
+          )}
+        </section>
+        <SiteFooter lang="en" />
+      </>
+    );
+  }
   let order: SquareOrder | null = null;
   // Square redirects here right after payment, sometimes before the tender
   // is attached to the order — so wait for it (up to ~15s) instead of
