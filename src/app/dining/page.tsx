@@ -8,7 +8,7 @@ import { MARUSHO_SITE_URL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Dining — Dinner & Breakfast",
   description:
-    "Nabe dinners and ochazuke breakfasts cooked by the chef next door, craft beer brewed only for Kashiwaya — and dinner delivery by Marusho on whole-house dates.",
+    "Nabe dinners and ochazuke breakfasts cooked by the chef next door, craft beer brewed only for Kashiwaya — and dinner and breakfast delivery by Marusho on whole-house dates.",
   alternates: {
     canonical: "/dining",
     languages: { en: "/dining", ja: "/ja/dining", "x-default": "/dining" },
@@ -128,8 +128,8 @@ export default function DiningPage() {
             <li>
               Booking the <strong>whole house</strong>? Kashiwaya&apos;s
               dinner isn&apos;t available on those unmanned dates &mdash;
-              see the delivery menu just below. Breakfast can be ordered
-              as usual.
+              see the delivery menu just below (Marusho delivers dinner
+              and breakfast).
             </li>
           </ul>
         </div>
@@ -137,12 +137,12 @@ export default function DiningPage() {
         <div className="meal-order" id="marusho">
           <div className="meal-order-head">
             <UtensilsCrossed size={22} className="meal-icon" />
-            <h3>Whole-house dates &mdash; dinner, delivered</h3>
+            <h3>Whole-house dates &mdash; dinner &amp; breakfast, delivered</h3>
             <p>
-              Kashiwaya&apos;s own dinner isn&apos;t available for the
-              unmanned whole-house rental, but eating well is still easy:{" "}
-              <strong>Marusho</strong>, a local shop, delivers dinner
-              straight to Kashiwaya.
+              The whole-house rental is unmanned, so Kashiwaya&apos;s own
+              meals aren&apos;t served on those dates. Instead we recommend{" "}
+              <strong>Marusho</strong>, a local food delivery service that
+              brings dinner and breakfast straight to Kashiwaya.
             </p>
           </div>
           <a
@@ -164,13 +164,6 @@ export default function DiningPage() {
             <li>
               Payment is made locally to Marusho (credit cards accepted,
               5% card fee). Please order in advance where possible.
-            </li>
-            <li>
-              Prefer Kashiwaya&apos;s <strong>ochazuke breakfast set
-              (¥1,500 per person)</strong>? It&apos;s available for
-              whole-house stays too &mdash; add it at checkout when booking
-              direct, or on our <Link href="/order">meal order page</Link> if
-              you booked via Booking.com.
             </li>
           </ul>
         </div>

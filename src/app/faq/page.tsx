@@ -278,12 +278,12 @@ export default function FaqPage() {
             whole-house calendar only opens on the days it&apos;s available.
             Book it from the <Link href="/stay#book">booking section</Link>{" "}
             like any room. Please note the whole-house stay is unmanned
-            (self check-in) and Kashiwaya&apos;s dinner
-            isn&apos;t available &mdash; instead, local shop Marusho
-            delivers dinner sets to the house (¥1,500–¥3,500, see the{" "}
-            <Link href="/dining#marusho">Dining page</Link>). The ochazuke
-            breakfast set can still be ordered, and the kitchen is included
-            for self-catering.
+            (self check-in) and Kashiwaya&apos;s meals
+            aren&apos;t served &mdash; instead, local shop Marusho
+            delivers dinner and breakfast to the house (dinner sets
+            ¥1,500–¥3,500, breakfast set ¥1,500, see the{" "}
+            <Link href="/dining#marusho">Dining page</Link>). The kitchen is
+            included for self-catering.
           </p>
         </details>
         <details className="faq-item">

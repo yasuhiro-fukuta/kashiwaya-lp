@@ -195,12 +195,13 @@ export default function OrderForm() {
           {n.wholeHouse ? (
             <p className="order-block">
               <small>
-                Dinner isn&apos;t served on whole-house stays. For dinner, please order delivery from
-                Marusho:{" "}
+                The whole-house rental is unmanned, so Kashiwaya&apos;s meals aren&apos;t served on
+                these nights. Instead, we recommend Marusho, a local food delivery service that brings
+                dinner and breakfast to the house &mdash; order on their page and pay Marusho on
+                delivery:{" "}
                 <a href={MARUSHO_SITE_URL} target="_blank" rel="noreferrer">
                   {MARUSHO_SITE_URL}
                 </a>
-                . Breakfast can be added below.
               </small>
             </p>
           ) : (
@@ -234,7 +235,7 @@ export default function OrderForm() {
             </div>
           )}
 
-          {breakfast && (
+          {breakfast && !n.wholeHouse && (
             <div className="order-block">
               <strong>Breakfast next morning</strong> <small>({breakfast.label}, {yen(breakfast.price)} per person)</small>
               <div className="order-row">
@@ -268,16 +269,21 @@ export default function OrderForm() {
           </button>
         </small>
       </p>
-      <p className="order-total">Total: {yen(total)}</p>
-      {error && <p className="order-error">{error}</p>}
-      <button className="btn-primary" type="button" onClick={pay} disabled={busy || lines.length === 0}>
-        {busy ? "Opening payment…" : "Pay with card (Square)"}
-      </button>
-      <p>
-        <small>
-          Payment is handled securely by Square. Allergies or special requests? Tell us on WhatsApp after ordering.
-        </small>
-      </p>
+      {/* 2026-12-11 社長決定：一棟貸しの夜は柏屋の食事（夕食・朝食）を出さない。全部が一棟貸しの夜なら支払いの欄は出さない */}
+      {nights.some((n) => !n.wholeHouse) && (
+        <>
+          <p className="order-total">Total: {yen(total)}</p>
+          {error && <p className="order-error">{error}</p>}
+          <button className="btn-primary" type="button" onClick={pay} disabled={busy || lines.length === 0}>
+            {busy ? "Opening payment…" : "Pay with card (Square)"}
+          </button>
+          <p>
+            <small>
+              Payment is handled securely by Square. Allergies or special requests? Tell us on WhatsApp after ordering.
+            </small>
+          </p>
+        </>
+      )}
     </div>
   );
 }
