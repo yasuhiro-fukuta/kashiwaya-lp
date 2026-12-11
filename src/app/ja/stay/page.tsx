@@ -6,7 +6,7 @@ import PhotoGallery from "@/components/PhotoGallery";
 import CouponBanner from "@/components/CouponBanner";
 import ChatWidget from "@/components/ChatWidget";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
-import { MARUSHO_SITE_URL, WHATSAPP_URL_JA } from "@/lib/site";
+import { MARUSHO_SITE_URL, CONTACT_URL_JA } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "泊まる — 客室・一棟貸し",
@@ -181,10 +181,10 @@ export default function StayPage() {
 
           <p className="book-direct-foot">
             ご質問は{" "}
-            <a href={WHATSAPP_URL_JA} target="_blank" rel="noopener noreferrer">
-              WhatsApp →
+            <a href={CONTACT_URL_JA}>
+              メール（ravnicaguild@gmail.com）→
             </a>{" "}
-            へお気軽に。
+            でお気軽に。
           </p>
         </div>
       </section>

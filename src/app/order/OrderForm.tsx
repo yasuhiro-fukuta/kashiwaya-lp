@@ -180,7 +180,7 @@ export default function OrderForm() {
     <div className="order-form">
       {!anyOrderable && (
         <p className="order-error">
-          Online orders close 3 days before each night. Please message us on WhatsApp and we&apos;ll see what we can do.
+          Online orders close 3 days before each night. Please email us at ravnicaguild@gmail.com and we&apos;ll see what we can do.
         </p>
       )}
 
@@ -279,7 +279,7 @@ export default function OrderForm() {
           </button>
           <p>
             <small>
-              Payment is handled securely by Square. Allergies or special requests? Tell us on WhatsApp after ordering.
+              Payment is handled securely by Square. Allergies or special requests? Email us at ravnicaguild@gmail.com after ordering.
             </small>
           </p>
         </>

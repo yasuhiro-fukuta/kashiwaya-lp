@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   if (!process.env.SHEET_WRITE_URL || !process.env.SHEET_WRITE_TOKEN) {
     return Response.json({
       ok: false,
-      error: "Online meal orders are temporarily unavailable. Please message us on WhatsApp (+81 90 3839 2354) to order.",
+      error: "Online meal orders are temporarily unavailable. Please email us at ravnicaguild@gmail.com to order.",
     }, { status: 503 });
   }
   if (!booking) return Response.json({ ok: false, error: "Please enter your Booking.com reservation number." }, { status: 400 });
