@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ChatWidget from "@/components/ChatWidget";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
-import { WHATSAPP_URL_EN } from "@/lib/site";
+import { CONTACT_URL_EN } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "FAQ, Facilities & Access",
@@ -196,20 +196,20 @@ export default function FaqPage() {
         <details className="faq-item">
           <summary>Is there anything to do before I arrive?</summary>
           <p>
-            Yes — message us on{" "}
-            <a href={WHATSAPP_URL_EN} target="_blank" rel="noopener noreferrer">
-              WhatsApp
+            Yes — email us at{" "}
+            <a href={CONTACT_URL_EN}>
+              ravnicaguild@gmail.com
             </a>{" "}
             with your arrival time, plus any luggage transport or activities
             you&apos;d like before check-in or after check-out. Meals are
-            added at checkout when you book direct — or ordered on WhatsApp
-            if you booked via Booking.com.
+            added at checkout when you book direct — or ordered on our meal order page
+            (kashiwaya-inn.com/order) if you booked via Booking.com.
           </p>
         </details>
         <details className="faq-item">
           <summary>I have a dietary restriction (vegan, gluten-free, etc.).</summary>
           <p>
-            Tell us when you book on our site, or send us a WhatsApp message.
+            Tell us when you book on our site, or email us at ravnicaguild@gmail.com.
             We cook around your needs — wagyu through to vegan and
             gluten-free.
           </p>
@@ -219,8 +219,8 @@ export default function FaqPage() {
           <p>
             Booking direct on this site? Simply choose your meals as add-ons
             at checkout when you book your room. For one-night stays
-            there&apos;s nothing more to do. Staying multiple nights? Tell us
-            on WhatsApp which order you&apos;d like on which date — e.g.
+            there&apos;s nothing more to do. Staying multiple nights? Email us
+            (ravnicaguild@gmail.com) which order you&apos;d like on which date — e.g.
             staying Oct 3–6 and you&apos;d like sukiyaki on the 3rd and
             shabu-shabu on the 5th: add both sets at checkout, then message
             us &quot;Sukiyaki on the 3rd, Shabu-shabu on the 5th&quot;. The
@@ -239,7 +239,7 @@ export default function FaqPage() {
             bookings: 100% refundable if cancelled 7 days before arrival or
             earlier, non-refundable after that. If your room booking is
             cancelled, we cancel your meals on the same terms — no need to
-            message us. To cancel meals only, please message us on WhatsApp.
+            message us. To cancel meals only, please email us at ravnicaguild@gmail.com.
           </p>
         </details>
         <details className="faq-item">
@@ -255,7 +255,7 @@ export default function FaqPage() {
           <p>
             Check-in is 16:00 — 18:00. Arriving early? You can drop your
             luggage and explore, and we&apos;ll do the house tour and formal
-            check-in after 16:00. Arriving late? Message us on WhatsApp when
+            check-in after 16:00. Arriving late? Call us (+81 90-3839-2354, WhatsApp call OK) when
             you reach the entrance — the host lives just across the street.
             Check-out is by 10:00, with no procedure: leave whenever
             you&apos;re ready.

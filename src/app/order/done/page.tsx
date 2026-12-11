@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
 import { getOrder, isPaid, type SquareOrder } from "@/lib/square";
-import { WHATSAPP_URL_EN } from "@/lib/site";
+import { CONTACT_URL_EN } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Meal order confirmed",
@@ -73,8 +73,8 @@ export default async function OrderDonePage({
               anything else.
             </p>
             <p>
-              Need to change something? Message us on{" "}
-              <a href={WHATSAPP_URL_EN}>WhatsApp</a> at least 3 days before.
+              Need to change something? Email us at{" "}
+              <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> at least 3 days before.
             </p>
           </>
         ) : received ? (
@@ -93,14 +93,14 @@ export default async function OrderDonePage({
               your order to your Booking.com reservation, so there is nothing else to do.
             </p>
             <p>
-              Need to change something? Message us on{" "}
-              <a href={WHATSAPP_URL_EN}>WhatsApp</a> at least 3 days before.
+              Need to change something? Email us at{" "}
+              <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> at least 3 days before.
             </p>
           </>
         ) : (
           <p>
-            If you completed the payment, don&apos;t worry — please send us a message on{" "}
-            <a href={WHATSAPP_URL_EN}>WhatsApp</a> and we&apos;ll check it for you.{" "}
+            If you completed the payment, don&apos;t worry — please email us at{" "}
+            <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> and we&apos;ll check it for you.{" "}
             <Link href="/order">Back to the order page</Link>
           </p>
         )}

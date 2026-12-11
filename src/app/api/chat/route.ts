@@ -199,7 +199,7 @@ export async function POST(req: Request) {
           const detail = (e?.error?.error?.message ?? "").slice(0, 120);
           controller.enqueue(
             encoder.encode(
-              `\n\nSorry, something went wrong. Please try again, or contact us on WhatsApp: https://wa.me/819038392354${code ? `\n(error: ${code}${detail ? ` — ${detail}` : ""})` : ""}`,
+              `\n\nSorry, something went wrong. Please try again, or email us at ravnicaguild@gmail.com${code ? `\n(error: ${code}${detail ? ` — ${detail}` : ""})` : ""}`,
             ),
           );
         })

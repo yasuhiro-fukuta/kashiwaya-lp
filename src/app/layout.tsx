@@ -158,7 +158,7 @@ const structuredData = {
           name: "Can you accommodate dietary restrictions (vegan, gluten-free, etc.)?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes — tell us when you book on our site, or send us a WhatsApp message. We cook around your needs, from wagyu through to vegan and gluten-free.",
+            text: "Yes — tell us when you book on our site, or email us at ravnicaguild@gmail.com. We cook around your needs, from wagyu through to vegan and gluten-free.",
           },
         },
         {
@@ -166,7 +166,7 @@ const structuredData = {
           name: "How do I reserve dinner and breakfast?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Booking direct on the official site, guests choose meals as add-ons at checkout. One-night stays need nothing more; guests staying multiple nights message the inn on WhatsApp to say which order they'd like on which date — for example, staying Oct 3–6 with sukiyaki on the 3rd and shabu-shabu on the 5th: add both sets at checkout, then message \"Sukiyaki on the 3rd, Shabu-shabu on the 5th\". The same applies to breakfast mornings. Guests booked via Booking.com order and pay for each night's meals on the meal order page (https://kashiwaya-inn.com/order) with their last name and check-in date. Orders are accepted up to 3 days before the stay.",
+            text: "Booking direct on the official site, guests choose meals as add-ons at checkout. One-night stays need nothing more; guests staying multiple nights email the inn (ravnicaguild@gmail.com) to say which order they'd like on which date — for example, staying Oct 3–6 with sukiyaki on the 3rd and shabu-shabu on the 5th: add both sets at checkout, then message \"Sukiyaki on the 3rd, Shabu-shabu on the 5th\". The same applies to breakfast mornings. Guests booked via Booking.com order and pay for each night's meals on the meal order page (https://kashiwaya-inn.com/order) with their last name and check-in date. Orders are accepted up to 3 days before the stay.",
           },
         },
         {
@@ -190,7 +190,7 @@ const structuredData = {
           name: "What are the check-in and check-out times at Kashiwaya Inn?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Check-in is 16:00 — 18:00. Early arrivals can drop luggage and explore; late arrivals should message us on WhatsApp on arrival. Check-out is by 10:00 with no procedure.",
+            text: "Check-in is 16:00 — 18:00. Early arrivals can drop luggage and explore; late arrivals should call us on arrival (+81 90-3839-2354, WhatsApp call OK). Check-out is by 10:00 with no procedure.",
           },
         },
         {
