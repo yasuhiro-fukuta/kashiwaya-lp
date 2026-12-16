@@ -13,6 +13,8 @@ const id = (p) => `${p}_test_${(++n).toString().padStart(6, "0")}`;
 const sessions = new Map();
 const intents = new Map();
 const writes = [];
+const refunds = [];
+const d2 = [];
 let bookings = [];
 const MENU = [
   { name: "Dinner - Chicken Hot Pot (for 2)", category: "dinner", persons: "2", price: 6000, note: "" },
@@ -45,7 +47,8 @@ http.createServer(async (req, res) => {
   const p = url.pathname;
   const expand = url.searchParams.getAll("expand[]");
   try {
-    if (p === "/__state") return send(res, 200, { sessions: [...sessions.values()], intents: [...intents.values()], writes });
+    if (p === "/__state") return send(res, 200, { sessions: [...sessions.values()], intents: [...intents.values()], writes, refunds, d2 });
+    if (p === "/d2" && req.method === "POST") { const b = JSON.parse(raw || "{}"); if (b.token !== "d2-token") return send(res, 200, { ok: false, error: "forbidden" }); d2.push(b.event); return send(res, 200, { ok: true }); }
     if (p === "/__bookings" && req.method === "POST") { bookings = JSON.parse(raw); return send(res, 200, { ok: true }); }
     let m = p.match(/^\/__pay\/(cs_\w+)$/);
     if (m) {
@@ -113,6 +116,17 @@ http.createServer(async (req, res) => {
       const pi = intents.get(m[1]);
       for (const [k, v] of Object.entries(nest(form).metadata ?? {})) pi.metadata[k] = v;
       return send(res, 200, pi);
+    }
+    if (path === "/refunds" && req.method === "POST") {
+      const key = req.headers["idempotency-key"];
+      const dup = refunds.find((r) => r._key && r._key === key);
+      if (dup) return send(res, 200, dup);
+      const pi = intents.get(form.get("payment_intent"));
+      if (!pi) return send(res, 404, { error: { message: "no payment intent" } });
+      pi.latest_charge.amount_refunded = pi.amount;
+      const r = { id: id("re"), object: "refund", amount: pi.amount, payment_intent: pi.id, status: "succeeded", _key: key };
+      refunds.push(r);
+      return send(res, 200, r);
     }
     return send(res, 404, { error: { message: `not implemented ${req.method} ${path}` } });
   } catch (e) {

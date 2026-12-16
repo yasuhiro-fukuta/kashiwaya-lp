@@ -208,3 +208,16 @@ export async function setStripeOrderMetadata(order: SquareOrder, extra: Record<s
   for (const [k, v] of Object.entries(clean(extra))) f.set(`metadata[${k}]`, v);
   await call("POST", `/payment_intents/${encodeURIComponent(piId)}`, f);
 }
+
+/** 宿泊キャンセル（規定内）に伴う食事代の全額返金。同じ注文は1回だけ（Idempotency-Key）。
+ *  2026-12-09 社長決定②：仕組みが検知し、ポリシー内なら食事代も自動返金（人もAIも操作しない）。 */
+export async function refundStripeOrder(order: SquareOrder, reason: string): Promise<{ id: string; amount: number }> {
+  const piId = order.tenders?.[0]?.id;
+  if (!piId) throw new Error(`stripe order ${order.id} has no payment intent`);
+  const f = new URLSearchParams();
+  f.set("payment_intent", piId);
+  f.set("reason", "requested_by_customer");
+  f.set("metadata[why]", reason.slice(0, 450));
+  const r = await call<{ id: string; amount?: number }>("POST", "/refunds", f, `meal-cancel-${piId}`);
+  return { id: r.id, amount: r.amount ?? order.total_money?.amount ?? 0 };
+}
