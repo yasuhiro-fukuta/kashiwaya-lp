@@ -6,7 +6,7 @@
 // 切替は環境変数 PAYMENT_PROVIDER=stripe のときだけ。未設定の間は Square のまま
 // （本番を変えずにプレビューで Stripe のテストモードを試せる）。
 
-const BASE = "https://api.stripe.com/v1";
+const BASE = process.env.STRIPE_API_BASE || "https://api.stripe.com/v1";
 
 export function paymentProvider(): "stripe" | "square" {
   return process.env.PAYMENT_PROVIDER === "stripe" ? "stripe" : "square";
