@@ -10,8 +10,8 @@ import {
   GOOGLE_MAP_URL,
   INSTAGRAM_URL,
   RECRUIT_URL,
-  WHATSAPP_URL_EN,
-  WHATSAPP_URL_JA,
+  CONTACT_URL_EN,
+  CONTACT_URL_JA,
 } from "@/lib/site";
 
 type Lang = "en" | "ja";
@@ -79,7 +79,7 @@ export function SiteNav({ lang, solid = false, hideBook = false }: { lang: Lang;
 export function SiteFooter({ lang }: { lang: Lang }) {
   const isJa = lang === "ja";
   const p = (path: string) => (isJa ? `/ja${path}` : path);
-  const whatsapp = isJa ? WHATSAPP_URL_JA : WHATSAPP_URL_EN;
+  const contact = isJa ? CONTACT_URL_JA : CONTACT_URL_EN;
   return (
     <footer className="lp-footer">
       <div className="lp-footer-inner">
@@ -113,8 +113,11 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <Link href={p("/stay#book")}>
             {isJa ? "空室確認・宿泊予約" : "Check availability & book"}
           </Link>
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-            WhatsApp · +81 90-3839-2354
+          <a href={contact}>
+            Email · ravnicaguild@gmail.com
+          </a>
+          <a href="tel:+819038392354">
+            {isJa ? "お急ぎの方はお電話（WhatsApp通話可）" : "Urgent? Call us (WhatsApp call OK)"} · +81 90-3839-2354
           </a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
             Instagram

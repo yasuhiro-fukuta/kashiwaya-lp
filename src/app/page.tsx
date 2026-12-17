@@ -3,7 +3,7 @@ import { ArrowRight, MessageCircle } from "lucide-react";
 import ChatWidget from "@/components/ChatWidget";
 import LegacyHash from "@/components/LegacyHash";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
-import { GOOGLE_MAP_URL, WHATSAPP_URL_EN } from "@/lib/site";
+import { GOOGLE_MAP_URL, CONTACT_URL_EN } from "@/lib/site";
 
 /** トップページ。ハネムーン・カップル向けに絞り、詳細は
  *  /stay /dining /explore /faq の各ページへ誘導する。
@@ -69,12 +69,10 @@ export default function Page() {
               Book your stay <ArrowRight size={16} />
             </Link>
             <a
-              href={WHATSAPP_URL_EN}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={CONTACT_URL_EN}
               className="btn-secondary"
             >
-              <MessageCircle size={15} /> WhatsApp
+              <MessageCircle size={15} /> Email us
             </a>
           </div>
         </div>

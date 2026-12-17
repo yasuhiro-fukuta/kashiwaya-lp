@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ChatWidget from "@/components/ChatWidget";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
-import { EBIKE_LP_URL, WHATSAPP_URL_EN } from "@/lib/site";
+import { EBIKE_LP_URL, CONTACT_URL_EN } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Explore — Tsumago, Magome & the Kiso Valley",
@@ -113,9 +113,9 @@ export default function ExplorePage() {
 
       <section className="entries" style={{ paddingTop: 0 }}>
         <p className="entries-foot">
-          Not sure what fits your dates? Message us on{" "}
-          <a href={WHATSAPP_URL_EN} target="_blank" rel="noopener noreferrer">
-            WhatsApp
+          Not sure what fits your dates? Email us at{" "}
+          <a href={CONTACT_URL_EN}>
+            ravnicaguild@gmail.com
           </a>{" "}
           and we&apos;ll plan it with you — or check{" "}
           <Link href="/faq">FAQ, facilities &amp; access</Link>.

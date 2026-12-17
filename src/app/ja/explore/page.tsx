@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ChatWidget from "@/components/ChatWidget";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
-import { EBIKE_LP_URL, WHATSAPP_URL_JA } from "@/lib/site";
+import { EBIKE_LP_URL, CONTACT_URL_JA } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "周辺を楽しむ — 妻籠・馬籠・木曽谷",
@@ -112,8 +112,8 @@ export default function ExplorePage() {
       <section className="entries" style={{ paddingTop: 0 }}>
         <p className="entries-foot">
           日程に合う過ごし方に迷ったら{" "}
-          <a href={WHATSAPP_URL_JA} target="_blank" rel="noopener noreferrer">
-            WhatsApp
+          <a href={CONTACT_URL_JA}>
+            メール（ravnicaguild@gmail.com）
           </a>{" "}
           でご相談ください。実用的な情報は{" "}
           <Link href="/ja/faq">よくある質問・アクセス</Link> へ。

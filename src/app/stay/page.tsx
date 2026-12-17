@@ -6,7 +6,7 @@ import PhotoGallery from "@/components/PhotoGallery";
 import CouponBanner from "@/components/CouponBanner";
 import ChatWidget from "@/components/ChatWidget";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
-import { MARUSHO_SITE_URL, WHATSAPP_URL_EN } from "@/lib/site";
+import { MARUSHO_SITE_URL, CONTACT_URL_EN } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Stay — Rooms & Whole-House Rental",
@@ -184,9 +184,9 @@ export default function StayPage() {
           </p>
 
           <p className="book-direct-foot">
-            Questions? Message us on{" "}
-            <a href={WHATSAPP_URL_EN} target="_blank" rel="noopener noreferrer">
-              WhatsApp →
+            Questions? Email us at{" "}
+            <a href={CONTACT_URL_EN}>
+              ravnicaguild@gmail.com →
             </a>
           </p>
         </div>

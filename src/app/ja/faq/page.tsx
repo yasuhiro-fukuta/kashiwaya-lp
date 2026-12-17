@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ChatWidget from "@/components/ChatWidget";
 import { SiteNav, SiteFooter } from "@/components/SiteChrome";
-import { WHATSAPP_URL_JA } from "@/lib/site";
+import { CONTACT_URL_JA } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "よくある質問・設備・アクセス",
@@ -176,8 +176,8 @@ export default function FaqPage() {
         <details className="faq-item">
           <summary>到着前にやっておくことはありますか?</summary>
           <p>
-            <a href={WHATSAPP_URL_JA} target="_blank" rel="noopener noreferrer">
-              WhatsApp
+            <a href={CONTACT_URL_JA}>
+              メール（ravnicaguild@gmail.com）
             </a>
             で到着時刻をお知らせください。荷物の配送や、チェックイン前後の
             アクティビティのご希望もあわせてどうぞ。お食事は公式サイトなら
@@ -190,7 +190,7 @@ export default function FaqPage() {
           <p>
             チェックインは16:00〜18:00です。早く着いた場合は荷物を置いて
             散策していただけます(16時以降にハウスツアーとチェックインを行います)。
-            遅くなる場合は、到着時にWhatsAppでご連絡ください —
+            遅くなる場合は、到着時にお電話ください（+81 90-3839-2354、WhatsApp通話可） —
             スタッフはすぐ向かいの家におります。チェックアウトは10:00まで、
             手続きは不要です。
           </p>
@@ -238,12 +238,12 @@ export default function FaqPage() {
           <p>
             公式サイトからの直接予約なら、予約手続きの画面でお食事を
             アドオンとして追加できます。1泊の場合はそれだけでOK。
-            連泊の方は、どの日付にどの仕出しがご希望か、WhatsAppで
+            連泊の方は、どの日付にどの仕出しがご希望か、メール（ravnicaguild@gmail.com）で
             ご連絡ください。例: 10月3日〜6日ご宿泊で、3日の夜に
             すき焼き・5日の夜に豚しゃぶをご希望なら、両方をアドオンして
             「すき焼きを3日の夜、豚しゃぶを5日の夜に」とご連絡を。
             朝食も同様です。Booking.com経由の方は、宿泊予約と同じ
-            お名前で、宿泊日と食事制限を添えてWhatsAppでご注文ください。
+            お名前で、宿泊日と食事制限を添えてメール（ravnicaguild@gmail.com）でご注文ください。
             ご宿泊の3日前まで受け付けています。メニューは
             「<Link href="/ja/dining">食べる</Link>」ページをご覧ください。
           </p>
@@ -286,13 +286,13 @@ export default function FaqPage() {
             宿泊と同じ条件です。到着7日前までのキャンセルは全額返金、
             それ以降は返金できません。宿泊をキャンセルされた場合は、
             お食事も同じ条件でこちらで取り消しますので、ご連絡は不要です。
-            お食事だけを取り消す場合はWhatsAppでご連絡ください。
+            お食事だけを取り消す場合はメール（ravnicaguild@gmail.com）でご連絡ください。
           </p>
         </details>
         <details className="faq-item">
           <summary>食事制限(ビーガン・グルテンフリーなど)に対応できますか?</summary>
           <p>
-            はい。ご予約時またはWhatsAppでお知らせください。
+            はい。ご予約時またはメール（ravnicaguild@gmail.com）でお知らせください。
             和牛からビーガン・グルテンフリーまで、あなたに合わせてお作りします。
           </p>
         </details>

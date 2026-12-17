@@ -94,7 +94,7 @@ export default function DiningPage() {
               <strong>公式サイトからの直接予約の方:</strong>{" "}
               予約手続きの画面でお食事をアドオンとして追加できます
               (各メニュー1滞在につき1回分)。1泊の場合はご連絡不要です。
-              連泊の方は、どの日付にどの仕出しがご希望か、WhatsAppで
+              連泊の方は、どの日付にどの仕出しがご希望か、メール（ravnicaguild@gmail.com）で
               ご連絡ください。例: 10月3日〜6日ご宿泊で、3日の夜に
               すき焼き(4名分)・5日の夜に豚しゃぶ(3名分)をご希望なら、
               両方をアドオンして「すき焼きを3日の夜、豚しゃぶを5日の夜に」
@@ -111,12 +111,12 @@ export default function DiningPage() {
             </li>
             <li>
               お一人でのご利用は1日1組まで、<strong>2名分の半額</strong>で
-              ご案内します — WhatsAppでご相談ください。
+              ご案内します — メール（ravnicaguild@gmail.com）でご相談ください。
             </li>
             <li>キャンセルは宿泊と同じ条件です（到着7日前まで全額返金、それ以降は返金不可）。</li>
             <li>
               <strong>荷物の配送</strong>や、チェックイン前後の
-              <strong>アクティビティ</strong>もWhatsAppでご相談いただけます。
+              <strong>アクティビティ</strong>もメール（ravnicaguild@gmail.com）でご相談いただけます。
             </li>
             <li>
               <strong>一棟貸し</strong>の日は柏屋の夕食はご提供できません —

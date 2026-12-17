@@ -86,7 +86,7 @@ export type Night = {
   date: string; // the evening (dinner) / the night before (breakfast)
   room: "1F" | "2F" | ""; // "" = not linked to a booking yet (the order page never looks it up)
   guests: number;
-  wholeHouse: boolean; // whole-house rental: no dinner (breakfast only)
+  wholeHouse: boolean; // whole-house rental: no Kashiwaya meals (Marusho delivery instead, 2026-12-11)
   bothRooms: boolean; // 1F + 2F (whole house, or one group in both rooms)
   orderable: boolean;
 };
@@ -157,8 +157,9 @@ export function priceOrder(req: OrderRequest, nights: Night[], menu: MenuOption[
     if (!night.orderable) throw new Error(`Orders for ${l.date} are closed (${ORDER_DEADLINE_DAYS} days before).`);
     const option = menu.find((m) => m.id === l.optionId);
     if (!option) throw new Error("That menu item is no longer available. Please reload the page.");
-    if (option.kind === "dinner" && night.wholeHouse) {
-      throw new Error("Dinner is not served on whole-house stays — breakfast only.");
+    // 2026-12-11 社長決定：一棟貸しの夜は夕食も朝食も出さない（まるしょうのデリバリーを案内）
+    if (night.wholeHouse) {
+      throw new Error("Kashiwaya's meals aren't served on whole-house stays — please order from Marusho instead.");
     }
     const sets = Math.floor(Number(l.sets));
     if (!(sets >= 1 && sets <= 10)) throw new Error("Please choose 1–10 sets.");
