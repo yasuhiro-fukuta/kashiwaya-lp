@@ -135,6 +135,22 @@ async function main() {
     must(r.status === 401, `status ${r.status}`);
   });
 
+  await check("表2：宿の予約と照合できない注文も、払ってあれば新ドルフィンに届く（照合待ちの印つき・何度回しても1件）", async () => {
+    const arrivalC = jst(20);
+    const r = await post("/api/order/checkout", { booking: "5000000001", lastName: "Nobody", arrival: arrivalC, nights: 1, guests: 2, email: "nobody@example.com", room: "1F", lines: [{ date: arrivalC, optionId: "Dinner - Chicken Hot Pot (for 2)", sets: 1 }] });
+    must(r.status === 200, `checkout ${r.status} ${JSON.stringify(r.json)}`);
+    const cs = String(r.json.url).split("/").pop()!;
+    await fetch(`${fake}/__pay/${cs}`, { method: "POST" });
+    const l = await post("/api/order/link", { token: "write-token" });
+    must(l.status === 200, `link ${l.status}`);
+    must(((l.json as { unmatched?: unknown[] }).unmatched ?? []).length >= 1, "照合できないものとして返っていない");
+    await post("/api/order/link", { token: "write-token" });
+    const d = (await state()).d2.filter((e) => e.kind === "paid" && e.start_date === arrivalC);
+    must(d.length >= 1, "新ドルフィンに届いていない");
+    must(new Set(d.map((e) => e.ref)).size === 1, `同じ注文が別々の行で届いた ${JSON.stringify(d.map((e) => e.ref))}`);
+    must(d.every((e) => String((e as { note?: string }).note).includes("照合できていない")), "照合待ちの印が無い");
+  });
+
   const bad = results.filter((r) => !r.ok);
   console.log(`\n${results.length - bad.length}/${results.length} passed`);
   stopAll();

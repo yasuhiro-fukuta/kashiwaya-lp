@@ -12,7 +12,7 @@ import { isStripeOrderId, refundStripeOrder } from "@/lib/stripe";
 import { sendD2, type D2MealEvent } from "@/lib/d2";
 
 /** 注文の明細を新ドルフィンの「食事」に1行ずつ送る（夕食は夕番、朝食は朝番の手配になる） */
-async function mealToD2(o: SquareOrder, kind: D2MealEvent["kind"], extra: { guest?: string; room?: string; refunded?: boolean } = {}) {
+async function mealToD2(o: SquareOrder, kind: D2MealEvent["kind"], extra: { guest?: string; room?: string; refunded?: boolean; note?: string } = {}) {
   const md = o.metadata ?? {};
   const pid = o.tenders?.[0]?.id ?? o.id;
   const lines = (o.line_items ?? []).filter((li) => li.metadata?.date);
@@ -31,7 +31,7 @@ async function mealToD2(o: SquareOrder, kind: D2MealEvent["kind"], extra: { gues
       amount,
       start_place: m.room === "1F" || m.room === "2F" ? `柏屋${m.room}` : extra.room ? `柏屋${extra.room}` : "柏屋",
       stay_ref: md.booking ?? "",
-      note: `${li.name} ×${li.quantity}`,
+      note: `${li.name} ×${li.quantity}` + (extra.note ? ` / ${extra.note}` : ""),
       payment: { id: `${pid}#${i + 1}`, amount, ...(extra.refunded ? { refunded: amount } : {}) },
     });
   }
@@ -138,6 +138,8 @@ export async function linkPendingOrders(opts: { onlyId?: string } = {}): Promise
         orderId: o.id, booking, lastName: md.lastName ?? "", arrival: md.arrival ?? "",
         createdAt: o.created_at ?? "", total, items: items(o),
       });
+      // 支払いは本物なので、照合できなくても新ドルフィンには知らせる（何度送っても1件）。部屋はお客様が選んだ階
+      if (isPaid(o)) await mealToD2(o, "paid", { note: "宿の予約と照合できていない（社長の確認待ち）" }).catch(() => null);
       continue;
     }
     const lines = (o.line_items ?? []).filter((li) => li.metadata?.date && li.metadata?.item);
@@ -150,6 +152,7 @@ export async function linkPendingOrders(opts: { onlyId?: string } = {}): Promise
           ? "一棟貸しの予約に夕食の注文（一棟貸しは夕食なし）"
           : `宿泊日にない日の注文：${outside.map((li) => li.metadata!.date).join(", ")}`,
       });
+      if (isPaid(o)) await mealToD2(o, "paid", { guest: stay.guestName, room: stay.room, note: houseDinner ? "一棟貸しに夕食の注文（社長の確認待ち）" : "宿泊日にない日の注文（社長の確認待ち）" }).catch(() => null);
       continue;
     }
 
