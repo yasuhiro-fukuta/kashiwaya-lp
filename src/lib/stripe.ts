@@ -31,6 +31,8 @@ export type StripeSession = {
   payment_intent?: string | null;
   metadata?: Record<string, string>;
   line_items?: { data?: { description?: string; quantity?: number | null; amount_total?: number }[] };
+  customer_email?: string | null;
+  customer_details?: { email?: string | null } | null;
 };
 
 function key(): string {
@@ -165,7 +167,8 @@ function toOrder(s: StripeListSession, lineItems: SquareOrder["line_items"]): Sq
   return {
     id: s.id,
     // logged など紐づけの印は PaymentIntent 側にある
-    metadata: { ...(s.metadata ?? {}), ...(pi?.metadata?.logged ? { logged: pi.metadata.logged } : {}) },
+    // お客様のメール（Checkout で入れたもの）。確認メールの宛先に使う（12/18 社長決定）
+    metadata: { ...(s.metadata ?? {}), ...(pi?.metadata?.logged ? { logged: pi.metadata.logged } : {}), ...((s.customer_details?.email ?? s.customer_email) ? { email: String(s.customer_details?.email ?? s.customer_email) } : {}) },
     line_items: lineItems,
     tenders: paid && pi ? [{ id: pi.id }] : [],
     total_money: { amount: total, currency: "JPY" },

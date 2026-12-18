@@ -16,6 +16,17 @@ async function mealToD2(o: SquareOrder, kind: D2MealEvent["kind"], extra: { gues
   const md = o.metadata ?? {};
   const pid = o.tenders?.[0]?.id ?? o.id;
   const lines = (o.line_items ?? []).filter((li) => li.metadata?.date);
+  const order = {
+    id: o.id,
+    total: o.total_money?.amount ?? 0,
+    lines: lines.map((li) => ({
+      date: li.metadata!.date,
+      kind: (li.metadata!.kind === "breakfast" ? "breakfast" : "dinner") as "dinner" | "breakfast",
+      name: li.name ?? "",
+      qty: Number(li.quantity) || 1,
+      amount: (li.base_price_money?.amount ?? 0) * (Number(li.quantity) || 1),
+    })),
+  };
   for (let i = 0; i < lines.length; i++) {
     const li = lines[i];
     const m = li.metadata!;
@@ -33,6 +44,7 @@ async function mealToD2(o: SquareOrder, kind: D2MealEvent["kind"], extra: { gues
       stay_ref: md.booking ?? "",
       note: `${li.name} ×${li.quantity}` + (extra.note ? ` / ${extra.note}` : ""),
       payment: { id: `${pid}#${i + 1}`, amount, ...(extra.refunded ? { refunded: amount } : {}) },
+      ...(kind === "paid" && i === 0 && md.email ? { email: md.email, order } : {}),
     });
   }
 }

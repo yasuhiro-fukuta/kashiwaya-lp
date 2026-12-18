@@ -87,6 +87,11 @@ async function main() {
     must(d.length === 2, `${d.length}件`);
     must(d.some((e) => e.item === "MEAL_DINNER" && e.start_date === arrival) && d.some((e) => e.item === "MEAL_BREAKFAST" && e.start_date === night2), JSON.stringify(d));
     must(d.every((e) => e.stay_ref === booking), "予約番号が無い");
+    // 確認メール用（12/18 社長決定）：1行目だけにお客様のメールと注文全体（2明細・合計）
+    const withMail = d.filter((e) => (e as { email?: string }).email);
+    must(withMail.length === 1 && (withMail[0] as { email?: string }).email === "john@example.com", `メール付きの行 ${withMail.length}`);
+    const ord = (withMail[0] as { order?: { lines: unknown[]; total: number } }).order;
+    must(!!ord && ord.lines.length === 2 && ord.total > 0, JSON.stringify(ord));
   });
 
   // A07: a second guest arriving in 5 days (inside the 7-day rule) pays, then cancels the stay → no refund

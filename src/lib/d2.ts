@@ -14,6 +14,9 @@ export type D2MealEvent = {
   stay_ref?: string;
   note?: string;
   payment?: { id: string; amount?: number; refunded?: number };
+  /** 確認メール用（12/18 社長決定「さ」）：お客様のメール・注文全体の明細と合計。1通目（ref が :1）で新ドルフィンが1回だけ送る */
+  email?: string;
+  order?: { id: string; total: number; lines: { date: string; kind: "dinner" | "breakfast"; name: string; qty: number; amount: number }[] };
 };
 
 export async function sendD2(event: D2MealEvent): Promise<boolean> {
