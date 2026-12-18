@@ -1,4 +1,4 @@
-// POST OrderRequest → a Square hosted checkout URL.
+// POST OrderRequest → a hosted checkout URL (Square, or Stripe when PAYMENT_PROVIDER=stripe).
 // Re-checked server-side: the nights (from what the guest typed), the order
 // deadline and the prices (from the「メニュー」sheet). The client never sends
 // a price.
@@ -9,6 +9,7 @@ import { randomUUID } from "crypto";
 import { applyHouseNights, buildNights, DINNER_RICE, getMenuOptions, priceOrder, type OrderRequest } from "@/lib/mealOrder";
 import { houseNights } from "@/lib/stay";
 import { createPaymentLink } from "@/lib/square";
+import { createCheckoutSession, paymentProvider } from "@/lib/stripe";
 import { SITE_URL } from "@/lib/site";
 
 export const runtime = "nodejs";
@@ -64,31 +65,53 @@ export async function POST(req: Request) {
 
     const origin = new URL(req.url).origin;
     const base = origin.includes("localhost") || origin.includes("vercel.app") ? origin : SITE_URL;
-    const { url } = await createPaymentLink({
-      idempotencyKey: randomUUID(),
-      referenceId: `BK${booking}`.slice(0, 40),
-      metadata: {
-        src: "kashiwaya-order",
-        booking,
-        lastName: lastName.slice(0, 200),
-        arrival,
-        nights: String(nights.length),
-        stayType,
-        guests: String(nights[0].guests),
-        // 朝食だけの注文では rice を付けない（空文字の metadata は Square が拒否し、
-        // 「Payment could not be started」になっていた：2026-11-11 Yan Ng様の報告）
-        ...(priced.some((l) => l.option.kind === "dinner") ? { rice: DINNER_RICE } : {}),
-      },
-      lineItems,
-      redirectUrl: (orderId) => `${base}/order/done?orderId=${encodeURIComponent(orderId)}`,
-      buyerEmail: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : undefined,
-    });
+    const metadata = {
+      src: "kashiwaya-order",
+      booking,
+      lastName: lastName.slice(0, 200),
+      arrival,
+      nights: String(nights.length),
+      stayType,
+      guests: String(nights[0].guests),
+      // 朝食だけの注文では rice を付けない（空文字の metadata は Square が拒否し、
+      // 「Payment could not be started」になっていた：2026-11-11 Yan Ng様の報告）
+      ...(priced.some((l) => l.option.kind === "dinner") ? { rice: DINNER_RICE } : {}),
+    };
+    const buyerEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : undefined;
+    let url: string;
+    if (paymentProvider() === "stripe") {
+      // 2026-12-09 社長決定：食事代は柏屋用の Stripe で受ける。金額はここ（サーバー）で
+      // メニューシートから計算した値だけを渡す。
+      ({ url } = await createCheckoutSession({
+        idempotencyKey: randomUUID(),
+        referenceId: `BK${booking}`.slice(0, 40),
+        metadata,
+        lineItems: lineItems.map((li) => ({
+          name: li.name,
+          quantity: Number(li.quantity),
+          unitAmount: li.base_price_money.amount,
+          metadata: li.metadata,
+        })),
+        successUrl: `${base}/order/done?session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${base}/order`,
+        buyerEmail,
+      }));
+    } else {
+      ({ url } = await createPaymentLink({
+        idempotencyKey: randomUUID(),
+        referenceId: `BK${booking}`.slice(0, 40),
+        metadata,
+        lineItems,
+        redirectUrl: (orderId) => `${base}/order/done?orderId=${encodeURIComponent(orderId)}`,
+        buyerEmail,
+      }));
+    }
     return Response.json({ ok: true, url });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("order/checkout:", msg);
-    // buildNights / priceOrder throw guest-readable messages; Square errors start with "square".
-    const guestMsg = msg.startsWith("square") || msg.includes("not set")
+    // buildNights / priceOrder throw guest-readable messages; payment errors start with "square" / "stripe".
+    const guestMsg = msg.startsWith("square") || msg.startsWith("stripe") || msg.includes("not set")
       ? "Payment could not be started. Please try again in a few minutes."
       : msg;
     return Response.json({ ok: false, error: guestMsg }, { status: 400 });

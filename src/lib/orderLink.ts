@@ -5,9 +5,49 @@
 // 紐づかない注文・一棟貸しの夕食などは書かずに返し、定時チェックが社長に聞く。
 
 import { fetchLodgifyArrivals, findStay, findStayInLodgify, nameMatches, ROOM_TYPES, type LodgifyBooking, type Stay } from "@/lib/stay";
-import { listOrderPageOrders, isPaid, isRefunded, setOrderMetadata, type SquareOrder } from "@/lib/square";
+import { listOrderPageOrders, isPaid, isRefunded, setOrderMetadata, providerLabel, type PageOrder as SquareOrder } from "@/lib/orderSource";
 import { appendDmOrders, appendOverrides, type DmOrderRow, type OverrideRow } from "@/lib/sheetWrite";
 import { addDays, todayJst } from "@/lib/mealOrder";
+import { isStripeOrderId, refundStripeOrder } from "@/lib/stripe";
+import { sendD2, type D2MealEvent } from "@/lib/d2";
+
+/** 注文の明細を新ドルフィンの「食事」に1行ずつ送る（夕食は夕番、朝食は朝番の手配になる） */
+async function mealToD2(o: SquareOrder, kind: D2MealEvent["kind"], extra: { guest?: string; room?: string; refunded?: boolean; note?: string } = {}) {
+  const md = o.metadata ?? {};
+  const pid = o.tenders?.[0]?.id ?? o.id;
+  const lines = (o.line_items ?? []).filter((li) => li.metadata?.date);
+  const order = {
+    id: o.id,
+    total: o.total_money?.amount ?? 0,
+    lines: lines.map((li) => ({
+      date: li.metadata!.date,
+      kind: (li.metadata!.kind === "breakfast" ? "breakfast" : "dinner") as "dinner" | "breakfast",
+      name: li.name ?? "",
+      qty: Number(li.quantity) || 1,
+      amount: (li.base_price_money?.amount ?? 0) * (Number(li.quantity) || 1),
+    })),
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const li = lines[i];
+    const m = li.metadata!;
+    const amount = (li.base_price_money?.amount ?? 0) * (Number(li.quantity) || 1);
+    await sendD2({
+      source: "SITE_MEAL",
+      kind,
+      ref: `${o.id}:${i + 1}`,
+      item: m.kind === "breakfast" ? "MEAL_BREAKFAST" : "MEAL_DINNER",
+      name: extra.guest ?? md.guest ?? md.lastName ?? "",
+      start_date: m.date,
+      people: Number(m.persons) || undefined,
+      amount,
+      start_place: m.room === "1F" || m.room === "2F" ? `柏屋${m.room}` : extra.room ? `柏屋${extra.room}` : "柏屋",
+      stay_ref: md.booking ?? "",
+      note: `${li.name} ×${li.quantity}` + (extra.note ? ` / ${extra.note}` : ""),
+      payment: { id: `${pid}#${i + 1}`, amount, ...(extra.refunded ? { refunded: amount } : {}) },
+      ...(kind === "paid" && i === 0 && md.email ? { email: md.email, order } : {}),
+    });
+  }
+}
 
 export type LinkReport = {
   linked: { orderId: string; guest: string; room: string; booking: string; items: string[] }[];
@@ -19,6 +59,8 @@ export type LinkReport = {
     lodgifyStatus: string; daysBeforeArrival: number | null; policy: string;
     /** true＝取消行（DMからの食事注文）と CleaningOverride の打ち消し行を書き終えた */
     cleared: boolean;
+    /** auto＝規定内で自動返金した／none＝規定外で返金しない（自動で決着）／manual＝社長の判断待ち（Square の注文など） */
+    refund: "auto" | "none" | "manual";
   }[];
   skipped: number;
   /** 直近3日の、支払いが確認できない注文（状態の確認用） */
@@ -76,10 +118,14 @@ function isCancelHandled(o: SquareOrder): boolean {
  */
 const ALREADY_IN_SHEET = new Set<string>(["aSCglcPwLZGgGC4tJ5w3xWkYaXPZY"]);
 
-export async function linkPendingOrders(): Promise<LinkReport> {
+/**
+ * opts.onlyId：その注文1件だけを紐づける（支払い完了ページから、払った直後に呼ぶ。
+ * 2026-12-09 ドルフィン：AIのタスクを待たずに結びつける）。キャンセル確認はしない。
+ */
+export async function linkPendingOrders(opts: { onlyId?: string } = {}): Promise<LinkReport> {
   const report: LinkReport = { linked: [], unmatched: [], problems: [], cancelled: [], skipped: 0 };
   const all = await listOrderPageOrders();
-  const pending = all.filter((o) => isPaid(o) && !isLinked(o));
+  const pending = all.filter((o) => isPaid(o) && !isLinked(o) && (!opts.onlyId || o.id === opts.onlyId));
   report.skipped = all.length - pending.length;
   const since = Date.now() - 3 * 86400_000;
   report.unpaidRecent = all
@@ -104,6 +150,8 @@ export async function linkPendingOrders(): Promise<LinkReport> {
         orderId: o.id, booking, lastName: md.lastName ?? "", arrival: md.arrival ?? "",
         createdAt: o.created_at ?? "", total, items: items(o),
       });
+      // 支払いは本物なので、照合できなくても新ドルフィンには知らせる（何度送っても1件）。部屋はお客様が選んだ階
+      if (isPaid(o)) await mealToD2(o, "paid", { note: "宿の予約と照合できていない（社長の確認待ち）" }).catch(() => null);
       continue;
     }
     const lines = (o.line_items ?? []).filter((li) => li.metadata?.date && li.metadata?.item);
@@ -116,6 +164,7 @@ export async function linkPendingOrders(): Promise<LinkReport> {
           ? "一棟貸しの予約に夕食の注文（一棟貸しは夕食なし）"
           : `宿泊日にない日の注文：${outside.map((li) => li.metadata!.date).join(", ")}`,
       });
+      if (isPaid(o)) await mealToD2(o, "paid", { guest: stay.guestName, room: stay.room, note: houseDinner ? "一棟貸しに夕食の注文（社長の確認待ち）" : "宿泊日にない日の注文（社長の確認待ち）" }).catch(() => null);
       continue;
     }
 
@@ -133,11 +182,11 @@ export async function linkPendingOrders(): Promise<LinkReport> {
         dmDate: todayJst(),
         status: "有効",
         memo: [
-          "注文ページ（Square支払済・定時チェックで予約に紐づけ）",
+          `注文ページ（${providerLabel(o)}支払済・自動で予約に紐づけ）`,
           `${li.name} ×${li.quantity}`,
           isDinner && md.rice ? `ご飯:${md.rice}` : "",
           `Booking予約番号:${booking || "?"}`,
-          `Square注文:${o.id}`,
+          `${providerLabel(o)}注文:${o.id}`,
         ].filter(Boolean).join(" / "),
       };
     });
@@ -166,7 +215,7 @@ export async function linkPendingOrders(): Promise<LinkReport> {
           cur.meal += `, ${part}`;
           if (!cur.memo!.includes(x.id)) cur.memo += ` ${x.id}`;
         } else {
-          byNight.set(k, { date: m.date, room, meal: part, memo: `注文ページ Square支払済 ${x.id}` });
+          byNight.set(k, { date: m.date, room, meal: part, memo: `注文ページ ${providerLabel(x)}支払済 ${x.id}` });
         }
       }
     }
@@ -177,7 +226,9 @@ export async function linkPendingOrders(): Promise<LinkReport> {
         await appendOverrides([...byNight.values()]);
       }
       // Only one new key: checkout already writes 9 and Square allows 10.
+      // (Stripe: written to the PaymentIntent, see orderSource.ts)
       await setOrderMetadata(o, { logged: "1" });
+      await mealToD2(o, "paid", { guest: stay.guestName, room: stay.room });
       report.linked.push({ orderId: o.id, guest: stay.guestName, room: stay.room, booking, items: items(o) });
     } catch (err) {
       report.problems.push({
@@ -186,7 +237,7 @@ export async function linkPendingOrders(): Promise<LinkReport> {
       });
     }
   }
-  await findCancelled(all, report);
+  if (!opts.onlyId) await findCancelled(all, report);
   return report;
 }
 
@@ -240,7 +291,7 @@ async function findCancelled(all: SquareOrder[], report: LinkReport) {
         const dm: DmOrderRow[] = lines.map((li) => ({
           date: li.metadata!.date, room: rooms[0] ?? "1F", guest, item: li.metadata!.item,
           persons: Number(li.metadata!.persons) || 1, time: "", channel: "Booking", dmDate: today, status: "取消",
-          memo: `宿泊キャンセル（Lodgify ${st}）に伴う自動取消 / ${li.name} ×${li.quantity} / Booking予約番号:${md.booking ?? "?"} / Square注文:${o.id}`,
+          memo: `宿泊キャンセル（Lodgify ${st}）に伴う自動取消 / ${li.name} ×${li.quantity} / Booking予約番号:${md.booking ?? "?"} / ${providerLabel(o)}注文:${o.id}`,
         }));
         const nights = new Set(lines.map((li) => li.metadata!.date));
         const ovr: OverrideRow[] = [];
@@ -253,7 +304,28 @@ async function findCancelled(all: SquareOrder[], report: LinkReport) {
         console.error("order/link: cancel cleanup", o.id, err);
       }
     }
+    // 2026-12-09 社長決定②：規定内（到着7日前まで）なら食事代も仕組みが自動で全額返金。規定外は返金しない。
+    // 検知は1日3回なので、検知の時点で到着まで7日以上あれば、キャンセルは規定内（確実）。
+    // 7日を切ってから検知したものは規定外として返金しない（境目の日だけ、キャンセル時刻が8時間ほどずれうる）。
+    // Stripe の注文だけ自動（Square の注文は今まで通り社長に報告）。
+    let refund: "auto" | "none" | "manual" = "manual";
+    if (cleared && isStripeOrderId(o.id) && !isCancelHandled(o)) {
+      try {
+        if (days >= MEAL_FREE_CANCEL_DAYS) {
+          await refundStripeOrder(o, `宿泊キャンセル（Lodgify ${st}・到着${days}日前に検知）規定内の自動返金`);
+          await mealToD2(o, "refunded", { refunded: true });
+          refund = "auto";
+        } else {
+          await mealToD2(o, "cancelled");
+          refund = "none";
+        }
+        await setOrderMetadata(o, { logged: "c" });
+      } catch (err) {
+        console.error("order/link: auto refund", o.id, err);
+      }
+    }
     report.cancelled.push({
+      refund,
       cleared,
       orderId: o.id, booking: md.booking ?? "", guest: md.guest ?? md.lastName ?? "", arrival,
       total: o.total_money?.amount ?? 0, items: (o.line_items ?? []).map((li) => `${li.name} ×${li.quantity}`),

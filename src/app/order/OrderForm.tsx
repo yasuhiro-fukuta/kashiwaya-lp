@@ -36,7 +36,7 @@ function niceDate(d: string) {
   });
 }
 
-export default function OrderForm() {
+export default function OrderForm({ provider = "Square" }: { provider?: "Square" | "Stripe" }) {
   const [booking, setBooking] = useState("");
   const [lastName, setLastName] = useState("");
   const [arrival, setArrival] = useState("");
@@ -275,11 +275,11 @@ export default function OrderForm() {
           <p className="order-total">Total: {yen(total)}</p>
           {error && <p className="order-error">{error}</p>}
           <button className="btn-primary" type="button" onClick={pay} disabled={busy || lines.length === 0}>
-            {busy ? "Opening payment…" : "Pay with card (Square)"}
+            {busy ? "Opening payment…" : `Pay with card (${provider})`}
           </button>
           <p>
             <small>
-              Payment is handled securely by Square. Allergies or special requests? Email us at ravnicaguild@gmail.com after ordering.
+              Payment is handled securely by {provider}. Allergies or special requests? Email us at ravnicaguild@gmail.com after ordering.
             </small>
           </p>
         </>

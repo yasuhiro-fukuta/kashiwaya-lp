@@ -51,3 +51,4 @@ public.zip
 src.zip
 *.zip
 
+e2e/.out/
