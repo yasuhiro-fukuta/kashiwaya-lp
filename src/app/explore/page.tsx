@@ -115,7 +115,7 @@ export default function ExplorePage() {
         <p className="entries-foot">
           Not sure what fits your dates? Email us at{" "}
           <a href={CONTACT_URL_EN}>
-            ravnicaguild@gmail.com
+            llcfromscratch@gmail.com
           </a>{" "}
           and we&apos;ll plan it with you — or check{" "}
           <Link href="/faq">FAQ, facilities &amp; access</Link>.

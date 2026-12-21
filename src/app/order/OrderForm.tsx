@@ -180,7 +180,7 @@ export default function OrderForm({ provider = "Square" }: { provider?: "Square"
     <div className="order-form">
       {!anyOrderable && (
         <p className="order-error">
-          Online orders close 3 days before each night. Please email us at ravnicaguild@gmail.com and we&apos;ll see what we can do.
+          Online orders close 3 days before each night. Please email us at llcfromscratch@gmail.com and we&apos;ll see what we can do.
         </p>
       )}
 
@@ -279,7 +279,7 @@ export default function OrderForm({ provider = "Square" }: { provider?: "Square"
           </button>
           <p>
             <small>
-              Payment is handled securely by {provider}. Allergies or special requests? Email us at ravnicaguild@gmail.com after ordering.
+              Payment is handled securely by {provider}. Allergies or special requests? Email us at llcfromscratch@gmail.com after ordering.
             </small>
           </p>
         </>

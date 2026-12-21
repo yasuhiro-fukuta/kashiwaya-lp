@@ -78,13 +78,13 @@ export default async function OrderDonePage({
               </p>
               <p>
                 Need to change something? Message us on{" "}
-                <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> at least 3 days before.
+                <a href={CONTACT_URL_EN}>llcfromscratch@gmail.com</a> at least 3 days before.
               </p>
             </>
           ) : (
             <p>
               If you completed the payment, don&apos;t worry — please send us a message on{" "}
-              <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> and we&apos;ll check it for you.{" "}
+              <a href={CONTACT_URL_EN}>llcfromscratch@gmail.com</a> and we&apos;ll check it for you.{" "}
               <Link href="/order">Back to the order page</Link>
             </p>
           )}
@@ -151,7 +151,7 @@ export default async function OrderDonePage({
             </p>
             <p>
               Need to change something? Email us at{" "}
-              <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> at least 3 days before.
+              <a href={CONTACT_URL_EN}>llcfromscratch@gmail.com</a> at least 3 days before.
             </p>
           </>
         ) : received ? (
@@ -171,13 +171,13 @@ export default async function OrderDonePage({
             </p>
             <p>
               Need to change something? Email us at{" "}
-              <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> at least 3 days before.
+              <a href={CONTACT_URL_EN}>llcfromscratch@gmail.com</a> at least 3 days before.
             </p>
           </>
         ) : (
           <p>
             If you completed the payment, don&apos;t worry — please email us at{" "}
-            <a href={CONTACT_URL_EN}>ravnicaguild@gmail.com</a> and we&apos;ll check it for you.{" "}
+            <a href={CONTACT_URL_EN}>llcfromscratch@gmail.com</a> and we&apos;ll check it for you.{" "}
             <Link href="/order">Back to the order page</Link>
           </p>
         )}

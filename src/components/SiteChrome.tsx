@@ -114,7 +114,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             {isJa ? "空室確認・宿泊予約" : "Check availability & book"}
           </Link>
           <a href={contact}>
-            Email · ravnicaguild@gmail.com
+            Email · llcfromscratch@gmail.com
           </a>
           <a href="tel:+819038392354">
             {isJa ? "お急ぎの方はお電話（WhatsApp通話可）" : "Urgent? Call us (WhatsApp call OK)"} · +81 90-3839-2354

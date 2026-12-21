@@ -94,7 +94,7 @@ export default function DiningPage() {
             <li>
               <strong>Booking direct on this site?</strong> Choose your meals
               as add-ons at checkout (each menu once per stay). Staying one
-              night? Nothing more to do. Staying longer? Email us at ravnicaguild@gmail.com
+              night? Nothing more to do. Staying longer? Email us at llcfromscratch@gmail.com
               which order you&apos;d like on which date — e.g. staying
               Oct 3–6 and you&apos;d like sukiyaki on the 3rd and shabu-shabu
               on the 5th: add both sets at checkout, then message us
@@ -114,7 +114,7 @@ export default function DiningPage() {
             <li>
               Travelling solo? One dinner set per day at{" "}
               <strong>half the two-person price</strong> — email us at
-              ravnicaguild@gmail.com.
+              llcfromscratch@gmail.com.
             </li>
             <li>
               Cancellation follows the same policy as your room: 100% refundable
@@ -123,7 +123,7 @@ export default function DiningPage() {
             <li>
               <strong>Luggage transport</strong> and <strong>activities</strong>{" "}
               before check-in / after check-out can also be arranged by
-              email (ravnicaguild@gmail.com).
+              email (llcfromscratch@gmail.com).
             </li>
             <li>
               Booking the <strong>whole house</strong>? Kashiwaya&apos;s
