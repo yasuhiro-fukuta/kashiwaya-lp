@@ -182,7 +182,7 @@ export default function StayPage() {
           <p className="book-direct-foot">
             ご質問は{" "}
             <a href={CONTACT_URL_JA}>
-              メール（ravnicaguild@gmail.com）→
+              メール（llcfromscratch@gmail.com）→
             </a>{" "}
             でお気軽に。
           </p>

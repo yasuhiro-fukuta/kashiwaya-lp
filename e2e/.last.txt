@@ -1,0 +1,10 @@
+building…
+PASS 注文ページが開く
+PASS 決済画面が作られ、金額はメニューシートの値（¥6,000＋¥3,000）
+PASS 締切（3日前）を過ぎた夜は注文できない
+PASS 支払い後の画面「your meals are booked」
+PASS 支払い直後に、予約（Lodgify・予約番号）へ自動で紐づき、DMからの食事注文とCleaningOverrideに書かれる（AIなし）
+PASS 定時の紐づけをもう一度呼んでも、二重に書かない
+PASS 合言葉が違うと定時の紐づけは断る
+
+7/7 passed

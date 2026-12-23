@@ -113,7 +113,7 @@ export default function ExplorePage() {
         <p className="entries-foot">
           日程に合う過ごし方に迷ったら{" "}
           <a href={CONTACT_URL_JA}>
-            メール（ravnicaguild@gmail.com）
+            メール（llcfromscratch@gmail.com）
           </a>{" "}
           でご相談ください。実用的な情報は{" "}
           <Link href="/ja/faq">よくある質問・アクセス</Link> へ。

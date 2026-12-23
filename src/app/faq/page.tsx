@@ -198,7 +198,7 @@ export default function FaqPage() {
           <p>
             Yes — email us at{" "}
             <a href={CONTACT_URL_EN}>
-              ravnicaguild@gmail.com
+              llcfromscratch@gmail.com
             </a>{" "}
             with your arrival time, plus any luggage transport or activities
             you&apos;d like before check-in or after check-out. Meals are
@@ -209,7 +209,7 @@ export default function FaqPage() {
         <details className="faq-item">
           <summary>I have a dietary restriction (vegan, gluten-free, etc.).</summary>
           <p>
-            Tell us when you book on our site, or email us at ravnicaguild@gmail.com.
+            Tell us when you book on our site, or email us at llcfromscratch@gmail.com.
             We cook around your needs — wagyu through to vegan and
             gluten-free.
           </p>
@@ -220,7 +220,7 @@ export default function FaqPage() {
             Booking direct on this site? Simply choose your meals as add-ons
             at checkout when you book your room. For one-night stays
             there&apos;s nothing more to do. Staying multiple nights? Email us
-            (ravnicaguild@gmail.com) which order you&apos;d like on which date — e.g.
+            (llcfromscratch@gmail.com) which order you&apos;d like on which date — e.g.
             staying Oct 3–6 and you&apos;d like sukiyaki on the 3rd and
             shabu-shabu on the 5th: add both sets at checkout, then message
             us &quot;Sukiyaki on the 3rd, Shabu-shabu on the 5th&quot;. The
@@ -239,7 +239,7 @@ export default function FaqPage() {
             bookings: 100% refundable if cancelled 7 days before arrival or
             earlier, non-refundable after that. If your room booking is
             cancelled, we cancel your meals on the same terms — no need to
-            message us. To cancel meals only, please email us at ravnicaguild@gmail.com.
+            message us. To cancel meals only, please email us at llcfromscratch@gmail.com.
           </p>
         </details>
         <details className="faq-item">

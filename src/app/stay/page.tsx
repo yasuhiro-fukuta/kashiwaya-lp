@@ -186,7 +186,7 @@ export default function StayPage() {
           <p className="book-direct-foot">
             Questions? Email us at{" "}
             <a href={CONTACT_URL_EN}>
-              ravnicaguild@gmail.com →
+              llcfromscratch@gmail.com →
             </a>
           </p>
         </div>

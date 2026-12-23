@@ -201,7 +201,7 @@ export default function Chat() {
         {
           role: "assistant",
           content:
-            "Sorry, I couldn't answer right now. Please try again in a moment, or email us at ravnicaguild@gmail.com",
+            "Sorry, I couldn't answer right now. Please try again in a moment, or email us at llcfromscratch@gmail.com",
         },
       ]);
     } finally {
@@ -416,7 +416,7 @@ export default function Chat() {
 
       <div className="chat-foot">
         AI answers may contain mistakes — for bookings &amp; urgent matters,{" "}
-        <a href="mailto:ravnicaguild@gmail.com">email us</a> (urgent: call
+        <a href="mailto:llcfromscratch@gmail.com">email us</a> (urgent: call
         +81 90-3839-2354)
         .
       </div>
