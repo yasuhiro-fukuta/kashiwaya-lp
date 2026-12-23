@@ -44,7 +44,9 @@ async function mealToD2(o: SquareOrder, kind: D2MealEvent["kind"], extra: { gues
       stay_ref: md.booking ?? "",
       note: `${li.name} ×${li.quantity}` + (extra.note ? ` / ${extra.note}` : ""),
       payment: { id: `${pid}#${i + 1}`, amount, ...(extra.refunded ? { refunded: amount } : {}) },
-      ...(kind === "paid" && i === 0 && md.email ? { email: md.email, order } : {}),
+      // 12/23 受入A03：メールは全行に付ける（朝食の行だけ顧客のメールが空になり、同じ人が2行できた）。確認メールの元（order）は1行目だけ
+      ...(md.email ? { email: md.email } : {}),
+      ...(kind === "paid" && i === 0 && md.email ? { order } : {}),
     });
   }
 }
