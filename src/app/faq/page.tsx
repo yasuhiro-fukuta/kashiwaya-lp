@@ -98,7 +98,7 @@ export default function FaqPage() {
               <li>E-bike rentals &amp; guided tours (paid)</li>
               <li>Hiking &amp; cycling from the door</li>
               <li>Calligraphy sessions (schedule permitting)</li>
-              <li>Station pick-up &amp; luggage forwarding</li>
+              <li>Luggage forwarding</li>
               <li>English &amp; Japanese spoken</li>
             </ul>
           </div>
@@ -297,9 +297,9 @@ export default function FaqPage() {
         <details className="faq-item">
           <summary>Can you pick me up from Nagiso Station or Tsumago?</summary>
           <p>
-            Yes — Nagiso Station, Tsumago and Junikane Station are within our
-            free pick-up area between 16:00 and 18:00. Just ask in advance.
-            For departures we can call a taxi for you on the day.
+            Sorry, our pick-up service has ended. Kashiwaya is about a
+            15-minute walk from Nagiso Station. From Tsumago, please take the
+            bus to Nagiso Station. We are happy to help arrange a taxi if needed.
           </p>
         </details>
         <details className="faq-item">
