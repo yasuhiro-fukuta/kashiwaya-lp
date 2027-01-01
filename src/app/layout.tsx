@@ -111,11 +111,6 @@ const structuredData = {
         },
         {
           "@type": "LocationFeatureSpecification",
-          name: "Free pick-up from Nagiso Station, Tsumago and Junikane Station (16:00 — 18:00)",
-          value: true,
-        },
-        {
-          "@type": "LocationFeatureSpecification",
           name: "Washer-dryer (first-floor room)",
           value: true,
         },
@@ -198,7 +193,7 @@ const structuredData = {
           name: "Is pick-up from Nagiso Station or Tsumago available?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes — Nagiso Station, Tsumago and Junikane Station are within the free pick-up area between 16:00 and 18:00, arranged in advance. For departures the inn can call a taxi.",
+            text: "Sorry, the pick-up service has ended. Kashiwaya is about a 15-minute walk from Nagiso Station; from Tsumago, take the bus to Nagiso Station. The inn can help arrange a taxi if needed.",
           },
         },
         {
